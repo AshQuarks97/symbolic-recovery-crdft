@@ -98,7 +98,7 @@ if os.path.exists(csv):
     import hashlib
     h = hashlib.sha256(open(csv, "rb").read()).hexdigest()
     print(f"  {csv}  sha256 {h}")
-    print(f"  {'MATCHES the archived data set' if h.startswith('f03f5f28') else 'DIFFERENT from the archived data set -- the notebook will stop'}")
+    print(f"  {'MATCHES the archived data set' if h.startswith('7d5302f2') else 'DIFFERENT from the archived data set -- the notebook will stop'}")
 else:
     print(f"  {csv} NOT FOUND in {os.getcwd()} -- the notebook would fall back to synthetic data")
 

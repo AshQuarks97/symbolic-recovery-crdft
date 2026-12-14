@@ -5,14 +5,16 @@
 #SBATCH --time=04:00:00
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=8
-#SBATCH --mem=16G
+#SBATCH --cpus-per-task=1         # one thread: the paper's cost column is only a
+#SBATCH --mem=16G                 # calibrated comparison if all three methods match,
+#                                 # and the two baselines run single-threaded
 #SBATCH --partition=dell256       # <-- SET THIS. The default partition is rarely the right one.
 # #SBATCH --nodelist=node48       # <-- strongest option: always the same physical node
 # #SBATCH --constraint=<feature>  # only if your site defines node features
 #
 # Runs KAN_from_CRDFT.ipynb headless and writes the executed notebook, outputs included.
 # For the numbers to repeat, fix KAN_THREADS (set from --cpus-per-task) and the node type.
+# To run the whole study in one allocation instead, use 06_run_everything.slurm.
 set -euo pipefail
 
 ENVDIR="${ENVDIR:-${VENV:-$HOME/kan-env}}"

@@ -1,7 +1,8 @@
 # Running on a cluster
 
 The notebooks run headless through `nbconvert`. There is no need to convert them
-to `.py`: the executed `.ipynb`, outputs included, is the artifact we archive.
+to `.py`. The executed `.ipynb` carries its outputs, and the numbers it reports
+are also written to `results/` as JSON, which is what the repository archives.
 
 Run everything on one node with the thread count pinned to one. That makes the
 wall-clock times of the three methods comparable and removes reduction-order
@@ -38,7 +39,7 @@ the last digits.
 scp -r SI_KAN_CRDFT_repo reactivity_dataset.csv <user>@<cluster>:~/
 ssh <user>@<cluster>
 cd ~/SI_KAN_CRDFT_repo
-sha256sum reactivity_dataset.csv   # f03f5f28e46a6cdf660100bbfd1ee5b1825d3bdb17ddd255231155cd16e752b3
+sha256sum reactivity_dataset.csv   # 7d5302f2b2436626abcfe97739c15af132564e25dfce764e1b265fbad1bf4fdc
 ```
 
 Keep everything on shared storage. An environment built under `/local`, `/tmp`
@@ -98,7 +99,7 @@ bash hpc/04_setup_baselines.sh    # login node: both environments, and Julia for
 sbatch hpc/05_run_baselines.slurm
 ```
 
-SINDy should print `PySR (N=131375): 8/8 recovered after pruning`. If it says
+SINDy should print `PySR (N=132027): 8/8 recovered after pruning`. If it says
 `PySR results not found`, the JSON was not beside it.
 
 ## Troubleshooting
@@ -106,7 +107,7 @@ SINDy should print `PySR (N=131375): 8/8 recovered after pruning`. If it says
 | Symptom | Fix |
 |---|---|
 | `Molecules: ... (source: SYNTHETIC)` | the job ran from the wrong folder; `cd` to the repository and resubmit |
-| `RuntimeError: ... gives N molecules ... has 131375` | wrong CSV; re-copy and check the SHA-256 |
+| `RuntimeError: ... gives N molecules ... has 132027` | wrong CSV; re-copy and check the SHA-256 |
 | `ImportError: figures_rsc.py is v...` | stale copy of the module; take it from this repository |
 | `python: command not found` inside the job | the environment is on node-local disk; rebuild it under `$HOME` |
 | `pip` fails or hangs in the job | no network on compute nodes; build on the login node |
