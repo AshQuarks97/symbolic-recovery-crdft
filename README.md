@@ -33,7 +33,7 @@ Run the KAN notebook first: PySR reads its results, and SINDy reads both.
 ## Data
 
 `reactivity_dataset.csv` is **not** in this repository. It is deposited at
-<DOI of the data deposit, v1.2.0> and must sit in the working directory
+https://doi.org/10.5281/zenodo.25206673 and must sit in the working directory
 before anything runs.
 
 The data set is built from QM9, which comprises 133,885 molecules containing
