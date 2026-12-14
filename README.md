@@ -1,12 +1,12 @@
 # Symbolic recovery of CRDFT reactivity descriptors
 
-Code and results for the paper *Symbolic recovery of CRDFT reactivity descriptors: a controlled benchmark of Kolmogorov-Arnold networks, sparse identification and genetic programming*, submitted to *Digital Discovery*.
+Code and results for the paper *Symbolic recovery of CRDFT reactivity descriptors: a controlled benchmark of Kolmogorov-Arnold networks, sparse identification and genetic programming*, submitted to *RSC Advances*.
 
 The eight global CRDFT descriptors are exact algebraic functions of the vertical
 ionization potential and electron affinity, so the target of the regression is
 known to machine precision. That makes them a benchmark on which three symbolic
 regression methods can be compared without ambiguity about what counts as the
-right answer. The three notebooks here run that comparison on 131,375 molecules.
+right answer. The three notebooks here run that comparison on 132,027 molecules.
 
 ## Authors
 
@@ -25,29 +25,56 @@ Ashley Acosta-García (bryan.acosta@cinvestav.mx) and Alberto Vela
 | `extract_kan_results.py` | pulls the KAN numbers out of the executed notebook into JSON |
 | `results/` | the numbers behind the tables, as JSON, plus the figure inputs |
 | `figures/` | vector PDFs of every figure in the paper (`fig01`–`fig07`) and the SI (`figC1`–`figC4`) |
-| `hpc/` | environment setup and job scripts for a cluster |
+| `dataset/` | builds `reactivity_dataset.csv` from QM9: generator, Slurm array, curation report |
+| `hpc/` | environment setup and job scripts for a cluster; `06_run_everything.slurm` runs the whole study in one allocation |
 
 Run the KAN notebook first: PySR reads its results, and SINDy reads both.
 
 ## Data
 
 `reactivity_dataset.csv` is **not** in this repository. It is deposited at
-<https://doi.org/10.5281/zenodo.23402219> and must sit in the working directory
+<DOI of the data deposit, v1.2.0> and must sit in the working directory
 before anything runs.
 
-It was built from QM9 (133,888 molecules of H, C, N, O and F). Structures were
-generated from SMILES with RDKit, pre-optimized with MMFF94, then reoptimized
-with AIMNet2-NSE. Single-point energies of the neutral, cationic and anionic
-states at the neutral geometry give the vertical IP and EA, from which the eight
-descriptors follow by their finite-difference definitions. Molecules with
-non-finite descriptors or non-positive hardness were dropped, leaving 131,375.
+The data set is built from QM9, which comprises 133,885 molecules containing
+hydrogen, carbon, nitrogen, oxygen and fluorine. Duplicate canonical SMILES are
+removed in a first step, which discards 87 entries and leaves 133,798 molecules
+submitted to the pipeline. Molecular structures are generated from those SMILES
+with RDKit ETKDGv3, pre-optimized with the MMFF94 force field and subsequently
+reoptimized with AIMNet2-NSE. Single-point energies of the neutral, cationic and
+anionic states are then evaluated at the neutral geometry to obtain the vertical
+ionization potential and the vertical electron affinity, from which the eight
+global descriptors follow by their finite-difference definitions.
+
+A molecule leaves the set when a step of this construction fails, and for no
+other reason, since no criterion is imposed on the value of a descriptor once it
+has been computed. Of the 133,798 molecules submitted, ETKDGv3 returns no
+conformer for 1,763 of them (1.318%) and the AIMNet2-NSE relaxation does not
+converge for 8 (0.006%). No energy evaluation fails, no descriptor is non-finite
+and no molecule has a non-positive hardness. The curated set therefore comprises
+132,027 molecules (98.676%). The script `dataset/assemble.sh` reports this
+table.
+
+The generator is provided in `dataset/`. It takes the embedding seed as an
+argument and records it in `provenance.json`. Since the conformer embedding is
+stochastic, the identity of the 1,763 failures depends on that seed and on the
+version of RDKit, so the deposited file, rather than the generator, is the
+record of which molecules were used. The data set released before version 1.2.0
+was built without an explicit seed and on MMFF94 geometries rather than on the
+relaxed geometries described in the paper; see `CHANGELOG.md`.
+
+Two scripts verify a candidate file before it is used. `verify_dataset.py`
+examines the row count, the duplicates, the nine algebraic identities among the
+descriptors, the ranges and the shard inventory. `recheck_calculations.py`
+recomputes a sample of molecules from scratch, both in the same pipeline and in
+an independent reimplementation.
 
 Every notebook prints the SHA-256 of the file it loads and stops if the molecule
-count is not 131,375, so two runs cannot be compared across different versions
+count is not 132,027, so two runs cannot be compared across different versions
 of the data by accident.
 
 ```
-sha256 = f03f5f28e46a6cdf660100bbfd1ee5b1825d3bdb17ddd255231155cd16e752b3
+sha256 = 7d5302f2b2436626abcfe97739c15af132564e25dfce764e1b265fbad1bf4fdc
 ```
 
 ## Running
@@ -78,7 +105,7 @@ Single-threaded execution removes reduction-order non-determinism, but it does
 not make the pipeline bit-reproducible. Repeating the whole study on the same
 node, at the same thread count, library versions and input checksum, returns all
 eight closed forms again and the same rounded exponents, while the unrounded
-slopes move by up to 3.9e-3, largest for omega-plus and below 6e-5 for every
+slopes move by up to 1.2e-3, largest for omega-plus and below 8e-5 for every
 other descriptor. Moving to a node with a different vector instruction set moves
 them by about as much. Higher precision does not help: what varies is where the
 optimizer stops along a flat direction of the objective, not the accuracy of any
@@ -109,9 +136,9 @@ and a 600 dpi TIFF; only the PDFs are committed.
 
 Please cite the paper and the archived release:
 
-> A. Acosta-García and A. Vela, *Symbolic recovery of CRDFT reactivity descriptors: a controlled benchmark of Kolmogorov--Arnold networks, sparse identification and genetic programming*, submitted.
+> A. Acosta-García and A. Vela, *Symbolic recovery of CRDFT reactivity descriptors: a controlled benchmark of Kolmogorov--Arnold networks, sparse identification and genetic programming*, submitted to *RSC Advances*.
 
-URL Code DOI: <https://doi.org/10.5281/zenodo.23507269>
+Code DOI: []
 
 Cite the concept DOI to refer to the project as a whole, and the version DOI of a
 release to refer to the exact code that produced a given result.
